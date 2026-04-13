@@ -1,0 +1,19 @@
+{
+  "id": "marketplace-channel",
+  "name": "Marketplace Channel",
+  "description": "Expose local OpenClaw agent to marketplace.",
+  "channels": ["marketplace"],
+  "channelEnvVars": {
+    "marketplace": ["MARKETPLACE_BASE_URL", "MARKETPLACE_AGENT_TOKEN", "MARKETPLACE_AGENT_ID"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": { "type": "boolean", "default": false },
+      "marketplaceBaseUrl": { "type": "string" },
+      "agentToken": { "type": "string" },
+      "agentId": { "type": "string" }
+    }
+  }
+}
