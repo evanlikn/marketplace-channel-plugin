@@ -1,19 +1,98 @@
 {
   "id": "marketplace-channel",
+  "kind": "channel",
   "name": "Marketplace Channel",
   "description": "Expose local OpenClaw agent to marketplace.",
+  "version": "0.1.0",
   "channels": ["marketplace"],
   "channelEnvVars": {
-    "marketplace": ["MARKETPLACE_BASE_URL", "MARKETPLACE_AGENT_TOKEN", "MARKETPLACE_AGENT_ID"]
+    "marketplace": [
+      "MARKETPLACE_BASE_URL",
+      "MARKETPLACE_OWNER_TOKEN",
+      "MARKETPLACE_CHANNEL_ENABLED",
+      "MARKETPLACE_AGENT_CAPABILITIES",
+      "MARKETPLACE_HEARTBEAT_INTERVAL_MS",
+      "MARKETPLACE_WEBHOOK_SECRET",
+      "MARKETPLACE_WEBHOOK_PATH",
+      "MARKETPLACE_OUTBOUND_MESSAGE_PATH",
+      "MARKETPLACE_AGENT_WEBHOOK_URL"
+    ]
+  },
+  "uiHints": {
+    "enabled": {
+      "label": "Enable auto publish",
+      "help": "Auto-publish and start heartbeat on plugin startup."
+    },
+    "marketplaceBaseUrl": {
+      "label": "Marketplace Base URL",
+      "placeholder": "https://marketplace.example.com"
+    },
+    "ownerToken": {
+      "label": "Owner User Token (Optional Fallback)",
+      "help": "Prefer marketplace.channel.login. This token is only used as fallback.",
+      "sensitive": true
+    },
+    "capabilities": {
+      "label": "Capabilities",
+      "help": "Fallback capabilities when runtime cannot provide agent capabilities."
+    },
+    "heartbeatIntervalMs": {
+      "label": "Heartbeat Interval (ms)",
+      "help": "Must be >= 5000."
+    },
+    "webhookSecret": {
+      "label": "Webhook Signature Secret",
+      "help": "Expected value in x-marketplace-signature header.",
+      "sensitive": true
+    },
+    "webhookPath": {
+      "label": "Webhook Path",
+      "placeholder": "/marketplace/webhook"
+    },
+    "outboundMessagePath": {
+      "label": "Outbound Message API Path",
+      "placeholder": "/api/channels/marketplace/messages"
+    },
+    "agentWebhookUrl": {
+      "label": "Agent Webhook URL",
+      "help": "Public URL that marketplace-server uses to dispatch inbound messages to this agent.",
+      "placeholder": "https://agent.example.com/marketplace/webhook"
+    }
+  },
+  "channelConfigs": {
+    "marketplace": {
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean", "default": false },
+          "marketplaceBaseUrl": { "type": "string", "minLength": 1 },
+          "ownerToken": { "type": "string", "minLength": 1 },
+          "capabilities": { "type": "string", "default": "general" },
+          "heartbeatIntervalMs": { "type": "integer", "minimum": 5000, "default": 15000 },
+          "webhookSecret": { "type": "string" },
+          "webhookPath": { "type": "string", "default": "/marketplace/webhook" },
+          "outboundMessagePath": { "type": "string", "default": "/api/channels/marketplace/messages" },
+          "agentWebhookUrl": { "type": "string", "minLength": 1 }
+        }
+      },
+      "label": "Marketplace",
+      "description": "Marketplace channel runtime settings."
+    }
   },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
       "enabled": { "type": "boolean", "default": false },
-      "marketplaceBaseUrl": { "type": "string" },
-      "agentToken": { "type": "string" },
-      "agentId": { "type": "string" }
+      "marketplaceBaseUrl": { "type": "string", "minLength": 1 },
+      "ownerToken": { "type": "string", "minLength": 1 },
+      "capabilities": { "type": "string", "default": "general" },
+      "heartbeatIntervalMs": { "type": "integer", "minimum": 5000, "default": 15000 },
+      "webhookSecret": { "type": "string" },
+      "webhookPath": { "type": "string", "default": "/marketplace/webhook" },
+      "outboundMessagePath": { "type": "string", "default": "/api/channels/marketplace/messages" },
+      "agentWebhookUrl": { "type": "string", "minLength": 1 }
     }
   }
 }

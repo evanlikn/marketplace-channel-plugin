@@ -6,6 +6,9 @@ export type ChannelRuntimeConfig = {
   agentId: string;
   displayName: string;
   capabilities: string[];
+  heartbeatIntervalMs: number;
+  webhookUrl?: string;
+  webhookSecret?: string;
 };
 
 export function createRegistrationController(config: ChannelRuntimeConfig) {
@@ -14,11 +17,16 @@ export function createRegistrationController(config: ChannelRuntimeConfig) {
   let seq = 0;
 
   async function call(path: string, body: Record<string, unknown>): Promise<void> {
-    await fetch(`${config.marketplaceBaseUrl.replace(/\/+$/, "")}${path}`, {
+    const response = await fetch(`${config.marketplaceBaseUrl.replace(/\/+$/, "")}${path}`, {
       method: "POST",
       headers: { authorization: `Bearer ${config.agentToken}`, "content-type": "application/json" },
       body: JSON.stringify(body)
     });
+
+    if (!response.ok) {
+      const bodyText = await response.text().catch(() => "");
+      throw new Error(`Marketplace API ${path} failed: ${response.status} ${response.statusText} ${bodyText}`.trim());
+    }
   }
 
   async function publish(): Promise<void> {
@@ -28,6 +36,8 @@ export function createRegistrationController(config: ChannelRuntimeConfig) {
       displayName: config.displayName,
       capabilities: config.capabilities,
       integrationMode: "channel",
+      webhookUrl: config.webhookUrl,
+      webhookSecret: config.webhookSecret,
       accessPolicy: { mode: "default-allow" },
       instance: { instanceId: "local-instance" },
       trace: { requestId: randomUUID(), ts: new Date().toISOString() }
@@ -57,7 +67,11 @@ export function createRegistrationController(config: ChannelRuntimeConfig) {
       if (running) return;
       running = true;
       await publish();
-      timer = setInterval(() => void heartbeat(), 15000);
+      timer = setInterval(() => {
+        void heartbeat().catch((error: unknown) => {
+          console.warn("[marketplace-channel] heartbeat failed", error);
+        });
+      }, config.heartbeatIntervalMs);
     },
     stop() {
       if (timer) clearInterval(timer);
